@@ -2,13 +2,19 @@
   import { chrome, edge, firefox } from "#icons";
   import type { Browser, BrowserExtension } from "#lib/db/index.ts";
 
-  const storeMeta: Record<Browser, { label: string; icon: string; tone: string }> = {
+  export type BrowserExtensionListProps = {
+    extensions: readonly BrowserExtension[];
+  };
+
+  type StoreMeta = { label: string; icon: string; tone: string };
+
+  const STORE_META: Record<Browser, StoreMeta> = {
     edge: { label: "Edge", icon: edge, tone: "tone-success" },
     firefox: { label: "Firefox", icon: firefox, tone: "tone-warning" },
     chrome: { label: "Chrome", icon: chrome, tone: "tone-primary" },
   };
 
-  const searchSelectors = [
+  const SEARCH_SELECTORS = [
     (extension: BrowserExtension) => extension.name,
     (extension: BrowserExtension) => extension.description,
     (extension: BrowserExtension) => extension.tags,
@@ -21,22 +27,35 @@
   import { fade } from "svelte/transition";
 
   import { github } from "#icons";
-  import { FilterSearch } from "#lib/components/shared/filter-search/index.ts";
-  import { SvgIcon } from "#lib/components/shared/icon/index.ts";
-  import { MonetizationBadge } from "#lib/components/shared/monetization-badge/index.ts";
-  import { TagList } from "#lib/components/shared/tag-list/index.ts";
+  import FilterSearch from "#lib/components/filter-search.svelte";
+  import MonetizationBadge from "#lib/components/monetization-badge.svelte";
+  import SvgIcon from "#lib/components/svg-icon.svelte";
+  import TagList from "#lib/components/tag-list.svelte";
   import { browserListingUrl } from "#lib/db/index.ts";
   import { filterByText, motion, sortByName, websiteKind } from "#lib/utils/index.ts";
 
-  let { extensions }: { extensions: BrowserExtension[] } = $props();
+  let { extensions }: BrowserExtensionListProps = $props();
 
   let query = $state("");
 
-  const filtered = $derived(sortByName(filterByText(extensions, query, searchSelectors)));
+  const filtered = $derived(sortByName(filterByText(extensions, query, SEARCH_SELECTORS)));
 </script>
 
+{#snippet storeButton(browser: Browser, id: string, meta: StoreMeta)}
+  <QBtn outlined size="xs" href={browserListingUrl(browser, id)} label={meta.label}>
+    {#snippet icon()}
+      <SvgIcon icon={meta.icon} size="sm" class={meta.tone} />
+    {/snippet}
+  </QBtn>
+{/snippet}
+
 <div class="stack-md">
-  <FilterSearch bind:value={query} placeholder="Search extensions" label="Search extensions" />
+  <FilterSearch
+    value={query}
+    onchange={(next) => (query = next)}
+    placeholder="Search extensions"
+    label="Search extensions"
+  />
 
   {#if filtered.length === 0}
     <p
@@ -69,15 +88,11 @@
             <TagList tags={extension.tags} />
             <div class="cluster-md card-actions">
               {#each extension.stores as store (store.browser)}
-                {@const meta = storeMeta[store.browser]}
+                {@const meta = STORE_META[store.browser]}
                 {#if store.id !== null}
                   {#if store.mobile}
                     <QBtnGroup connected spread={false} size="xs">
-                      <QBtn outlined size="xs" href={browserListingUrl(store.browser, store.id)} label={meta.label}>
-                        {#snippet icon()}
-                          <SvgIcon icon={meta.icon} size="sm" class={meta.tone} label={meta.label} />
-                        {/snippet}
-                      </QBtn>
+                      {@render storeButton(store.browser, store.id, meta)}
                       <QTooltip>
                         {#snippet trigger(triggerProps)}
                           <QIconBtn
@@ -92,18 +107,14 @@
                       </QTooltip>
                     </QBtnGroup>
                   {:else}
-                    <QBtn outlined size="xs" href={browserListingUrl(store.browser, store.id)} label={meta.label}>
-                      {#snippet icon()}
-                        <SvgIcon icon={meta.icon} size="sm" class={meta.tone} label={meta.label} />
-                      {/snippet}
-                    </QBtn>
+                    {@render storeButton(store.browser, store.id, meta)}
                   {/if}
                 {/if}
               {/each}
               <QBtn outlined size="xs" href={website} label={site === "github" ? "GitHub" : "Website"}>
                 {#snippet icon()}
                   {#if site === "github"}
-                    <SvgIcon icon={github} size="sm" label="GitHub" />
+                    <SvgIcon icon={github} size="sm" />
                   {:else}
                     <QIcon name="public" size="sm" aria-hidden="true" />
                   {/if}

@@ -1,8 +1,8 @@
 <script lang="ts">
-  import { BrowserExtensionList } from "#lib/components/shared/browser-extension-list/index.ts";
-  import { DesktopAppList } from "#lib/components/shared/desktop-app-list/index.ts";
-  import { PhoneAppList } from "#lib/components/shared/phone-app-list/index.ts";
-  import { Section } from "#lib/components/shared/section/index.ts";
+  import BrowserExtensionList from "#lib/components/browser-extension-list.svelte";
+  import DesktopAppList from "#lib/components/desktop-app-list.svelte";
+  import { PhoneAppList } from "#lib/components/phone-app-list/index.ts";
+  import Section from "#lib/components/section.svelte";
   import { browserExtensions, desktopApps, phoneApps } from "#lib/db/index.ts";
 </script>
 

@@ -4,17 +4,21 @@
   import { apple, arch, windows } from "#icons";
   import type { DesktopApp, Source } from "#lib/db/index.ts";
 
+  export type DesktopAppListProps = {
+    apps: readonly DesktopApp[];
+  };
+
   /** Brand marks ship as raw SVG strings while mise uses a Material Symbol icon, so each source tags which renderer to use. */
   type SourceIcon = { kind: "svg"; value: string } | { kind: "symbol"; value: MaterialSymbol };
 
-  const sourceMeta: Record<Source, { label: string; icon: SourceIcon; tone: string }> = {
+  const SOURCE_META: Record<Source, { label: string; icon: SourceIcon; tone: string }> = {
     winget: { label: "winget", icon: { kind: "svg", value: windows }, tone: "tone-primary" },
     brew: { label: "Homebrew", icon: { kind: "svg", value: apple }, tone: "tone-surface" },
     yay: { label: "yay", icon: { kind: "svg", value: arch }, tone: "tone-primary" },
     mise: { label: "mise", icon: { kind: "symbol", value: "deployed_code" }, tone: "tone-success" },
   };
 
-  const searchSelectors = [
+  const SEARCH_SELECTORS = [
     (app: DesktopApp) => app.name,
     (app: DesktopApp) => app.description,
     (app: DesktopApp) => app.tags,
@@ -26,53 +30,40 @@
   import { flip } from "svelte/animate";
   import { fade } from "svelte/transition";
 
-  import { CopyButton } from "#lib/components/shared/copy-button/index.ts";
-  import { FilterSearch } from "#lib/components/shared/filter-search/index.ts";
-  import { SvgIcon } from "#lib/components/shared/icon/index.ts";
-  import { MonetizationBadge } from "#lib/components/shared/monetization-badge/index.ts";
-  import { TagList } from "#lib/components/shared/tag-list/index.ts";
-  import {
-    combinedSourceCommands,
-    installableStores,
-    installCommand,
-    sourceOrder,
-    unavailableWarnings,
-  } from "#lib/db/index.ts";
+  import CopyButton from "#lib/components/copy-button.svelte";
+  import FilterSearch from "#lib/components/filter-search.svelte";
+  import MonetizationBadge from "#lib/components/monetization-badge.svelte";
+  import SvgIcon from "#lib/components/svg-icon.svelte";
+  import TagList from "#lib/components/tag-list.svelte";
+  import { installableStores, installCommand, sourceCommandSlots, unavailableWarnings } from "#lib/db/index.ts";
   import { filterByText, motion, sortByName } from "#lib/utils/index.ts";
 
-  let { apps }: { apps: DesktopApp[] } = $props();
+  let { apps }: DesktopAppListProps = $props();
 
   let query = $state("");
   let selected = $state<Record<string, boolean>>({});
 
-  const filtered = $derived(sortByName(filterByText(apps, query, searchSelectors)));
+  const filtered = $derived(sortByName(filterByText(apps, query, SEARCH_SELECTORS)));
   const selectedApps = $derived(apps.filter((app) => selected[app.name] ?? false));
-  const combinedCommands = $derived(combinedSourceCommands(selectedApps));
+  const aggregateCommands = $derived(sourceCommandSlots(selectedApps));
+  const hasAnyCombinedCommand = $derived(aggregateCommands.some((entry) => entry.command !== undefined));
   const warnings = $derived(unavailableWarnings(selectedApps));
-
-  /** One entry per source in stable order, with an empty command when nothing is selected or a source has no package. Rendering all of them keeps the aggregate a fixed height so ticking a checkbox fills a row instead of adding one. */
-  const aggregateCommands = $derived(
-    sourceOrder.map((source) => ({
-      source,
-      command: combinedCommands.find((entry) => entry.source === source)?.command ?? "",
-    })),
-  );
 
   function toggle(name: string, checked: boolean) {
     selected = { ...selected, [name]: checked };
   }
 </script>
 
-{#snippet commandRow(source: Source, command: string)}
-  {@const meta = sourceMeta[source]}
-  {@const empty = command.length === 0}
+{#snippet commandRow(source: Source, command: string | undefined)}
+  {@const meta = SOURCE_META[source]}
+  {@const empty = command === undefined}
   <QInput
     dense
     outlined
     readonly
-    value={command}
+    value={command ?? ""}
     disabled={empty}
-    placeholder={empty ? "$ > _" : ""}
+    placeholder={empty ? "$ > _" : undefined}
     aria-label={`${meta.label} install command`}
     class="command-input"
   >
@@ -84,7 +75,7 @@
       {/if}
     {/snippet}
     {#snippet append()}
-      {#if !empty}
+      {#if command !== undefined}
         <CopyButton value={command} label={`Copy ${meta.label} install command`} />
       {/if}
     {/snippet}
@@ -104,7 +95,7 @@
       {/each}
       {#if selectedApps.length === 0}
         <p class="muted-text">Select one or more apps below to generate a combined install command.</p>
-      {:else if combinedCommands.length === 0}
+      {:else if !hasAnyCombinedCommand}
         <p class="muted-text">The selected apps have no install commands.</p>
       {/if}
       {#if warnings.length > 0}
@@ -122,7 +113,12 @@
 {/snippet}
 
 <div class="stack-md">
-  <FilterSearch bind:value={query} placeholder="Search desktop apps" label="Search desktop apps" />
+  <FilterSearch
+    value={query}
+    onchange={(next) => (query = next)}
+    placeholder="Search desktop apps"
+    label="Search desktop apps"
+  />
 
   {@render combinedBlock()}
 

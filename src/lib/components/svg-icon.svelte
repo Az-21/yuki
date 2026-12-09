@@ -3,8 +3,14 @@
 
   export type IconSize = "sm" | "md" | "lg";
 
+  const SIZE_CLASS: Record<IconSize, string> = {
+    sm: "svg-icon--sm",
+    md: "svg-icon--md",
+    lg: "svg-icon--lg",
+  };
+
   export type SvgIconProps = Omit<HTMLAttributes<HTMLSpanElement>, "class"> & {
-    /** Raw inline SVG markup, e.g. from `import icon from "…svg?raw"`. */
+    /** Trusted inline SVG markup from static asset imports (never raw user input). */
     icon: string;
     size?: IconSize;
     /** Accessible name. Omit to mark the icon as decorative. */
@@ -20,7 +26,7 @@
 <span
   {...rest}
   data-slot="svg-icon"
-  class={["svg-icon", `svg-icon--${size}`, className]}
+  class={["svg-icon", SIZE_CLASS[size], className]}
   role={label ? "img" : undefined}
   aria-label={label}
   aria-hidden={label ? undefined : "true"}

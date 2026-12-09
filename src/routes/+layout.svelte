@@ -4,11 +4,14 @@
   import { onMount } from "svelte";
 
   import favicon from "#lib/assets/favicon.svg";
-  import { Navbar } from "#lib/components/shared/navbar/index.ts";
+  import Navbar from "#lib/components/navbar.svelte";
+
+  import type { LayoutProps } from "./$types";
 
   const THEME_SEED_COLOR = "#2e7d32";
+  const DISPLAY_MODE_KEY = "displayMode";
 
-  let { children } = $props();
+  let { children }: LayoutProps = $props();
 
   Quaff.init({ expressive: true });
 
@@ -17,7 +20,7 @@
     QTheme.setTheme(THEME_SEED_COLOR);
 
     try {
-      const saved = localStorage.getItem("displayMode");
+      const saved = localStorage.getItem(DISPLAY_MODE_KEY);
       if (saved === null) {
         Quaff.darkMode.set(true);
       }

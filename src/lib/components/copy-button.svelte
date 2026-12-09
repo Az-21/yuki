@@ -1,4 +1,6 @@
 <script lang="ts" module>
+  const COPIED_RESET_DELAY_MS = 1500;
+
   export type CopyButtonProps = {
     value: string;
     /** Accessible name for the button. Defaults to "Copy". */
@@ -27,7 +29,7 @@
     }
     copied = true;
     clearTimeout(reset);
-    reset = setTimeout(() => (copied = false), 1500);
+    reset = setTimeout(() => (copied = false), COPIED_RESET_DELAY_MS);
   }
 
   onDestroy(() => clearTimeout(reset));

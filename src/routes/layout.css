@@ -11,7 +11,7 @@ body {
   font-family: var(--font, Roboto, sans-serif);
 }
 
-/* Preserves the centered 11/12 container geometry across all viewports. */
+/* Centers the page shell at 11/12 of the viewport width. */
 .page-shell {
   width: calc(11 / 12 * 100%);
   margin-inline: auto;
@@ -36,23 +36,10 @@ body {
   gap: 0.25rem;
 }
 
-.stack-sm {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-}
-
 .stack-md {
   display: flex;
   flex-direction: column;
   gap: 1rem;
-}
-
-.cluster-sm {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem;
 }
 
 .cluster-md {
@@ -124,31 +111,26 @@ body {
   letter-spacing: var(--typescale-title-large-letter-spacing);
 }
 
-.card-description {
+.card-description,
+.muted-text,
+.warning-list {
   margin: 0;
-  color: var(--on-surface-variant);
   font-family: var(--typescale-body-medium-font-family-name);
   font-style: var(--typescale-body-medium-font-family-style);
   font-weight: var(--typescale-body-medium-font-weight);
   font-size: var(--typescale-body-medium-font-size);
   line-height: var(--typescale-body-medium-line-height);
   letter-spacing: var(--typescale-body-medium-letter-spacing);
+}
+
+.card-description,
+.muted-text {
+  color: var(--on-surface-variant);
 }
 
 .card-actions {
   margin-top: auto;
   padding-top: 0.25rem;
-}
-
-.muted-text {
-  margin: 0;
-  color: var(--on-surface-variant);
-  font-family: var(--typescale-body-medium-font-family-name);
-  font-style: var(--typescale-body-medium-font-family-style);
-  font-weight: var(--typescale-body-medium-font-weight);
-  font-size: var(--typescale-body-medium-font-size);
-  line-height: var(--typescale-body-medium-line-height);
-  letter-spacing: var(--typescale-body-medium-letter-spacing);
 }
 
 .navbar-bar {
@@ -220,18 +202,11 @@ body {
 }
 
 .warning-list {
-  margin: 0;
   padding: 0;
   list-style: none;
   display: flex;
   flex-direction: column;
   gap: 0.25rem;
-  font-family: var(--typescale-body-medium-font-family-name);
-  font-style: var(--typescale-body-medium-font-family-style);
-  font-weight: var(--typescale-body-medium-font-weight);
-  font-size: var(--typescale-body-medium-font-size);
-  line-height: var(--typescale-body-medium-line-height);
-  letter-spacing: var(--typescale-body-medium-letter-spacing);
 }
 
 .command-input.q-field {
@@ -273,10 +248,6 @@ body {
 
 .tone-primary {
   color: var(--primary);
-}
-
-.tone-secondary {
-  color: var(--secondary);
 }
 
 .tone-tertiary {

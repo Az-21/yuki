@@ -1,13 +1,19 @@
+<script lang="ts" module>
+  const REPOSITORY_URL = "https://github.com/Az-21/yuki";
+
+  export type NavbarProps = {
+    class?: string;
+  };
+</script>
+
 <script lang="ts">
   import { QHeader, QIcon, QIconBtn } from "@quaffui/quaff";
 
   import { github } from "#icons";
-  import { SvgIcon } from "#lib/components/shared/icon/index.ts";
-  import { ModeToggle } from "#lib/components/shared/mode-toggle/index.ts";
+  import ModeToggle from "#lib/components/mode-toggle.svelte";
+  import SvgIcon from "#lib/components/svg-icon.svelte";
 
-  const repositoryUrl = "https://github.com/Az-21/yuki";
-
-  let { class: className }: { class?: string } = $props();
+  let { class: className }: NavbarProps = $props();
 </script>
 
 <QHeader bordered data-slot="navbar" class={["navbar-bar", className]}>
@@ -17,7 +23,7 @@
   </a>
   <div class="navbar-actions">
     <ModeToggle />
-    <QIconBtn outlined href={repositoryUrl} aria-label="GitHub repository">
+    <QIconBtn outlined href={REPOSITORY_URL} aria-label="GitHub repository">
       <SvgIcon icon={github} size="sm" />
     </QIconBtn>
   </div>
