@@ -25,7 +25,7 @@ export type InstallableListing = SourceListing & { id: string };
 export function installableStores(app: DesktopApp): InstallableListing[] {
   return app.stores
     .filter((store): store is InstallableListing => store.id !== null)
-    .sort((a, b) => sourceOrder.indexOf(a.source) - sourceOrder.indexOf(b.source));
+    .toSorted((a, b) => sourceOrder.indexOf(a.source) - sourceOrder.indexOf(b.source));
 }
 
 /**
@@ -53,7 +53,7 @@ export function hasMise(app: DesktopApp): boolean {
 export function sourceListings(apps: readonly DesktopApp[], source: Source): InstallableListing[] {
   return apps.flatMap((app) => {
     const listing = app.stores.find((store) => store.source === source);
-    if (listing?.id == null) {
+    if (listing === undefined || listing.id === null) {
       return [];
     }
     if (source !== "mise" && hasMise(app)) {
@@ -111,7 +111,7 @@ export function unavailableWarnings(apps: readonly DesktopApp[]): string[] {
           return false;
         }
         const listing = app.stores.find((store) => store.source === source);
-        return listing?.id == null;
+        return listing === undefined || listing.id === null;
       })
       .map((app) => app.name);
     return missing.length > 0 ? [`Not available on ${operatingSystemName[source]}: ${missing.join(", ")}`] : [];

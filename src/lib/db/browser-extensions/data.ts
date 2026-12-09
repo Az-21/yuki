@@ -2,7 +2,7 @@ import { z } from "zod";
 
 import { browserExtensionSchema } from "./schema";
 
-export const _browserExtensions: z.input<typeof browserExtensionSchema>[] = [
+const rawBrowserExtensions: z.input<typeof browserExtensionSchema>[] = [
   {
     name: "Bitwarden",
     description: "Access your BitWarden vault right in your browser and autofill passwords.",
@@ -93,4 +93,4 @@ export const _browserExtensions: z.input<typeof browserExtensionSchema>[] = [
   },
 ];
 
-export const browserExtensions = z.array(browserExtensionSchema).parse(_browserExtensions);
+export const browserExtensions = z.array(browserExtensionSchema).parse(rawBrowserExtensions);

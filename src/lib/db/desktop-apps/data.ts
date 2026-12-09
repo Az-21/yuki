@@ -2,7 +2,7 @@ import { z } from "zod";
 
 import { desktopAppSchema } from "./schema";
 
-export const _desktopApps: z.input<typeof desktopAppSchema>[] = [
+const rawDesktopApps: z.input<typeof desktopAppSchema>[] = [
   {
     name: "Git",
     description: "Distributed version control system for tracking changes in source code.",
@@ -329,4 +329,4 @@ export const _desktopApps: z.input<typeof desktopAppSchema>[] = [
   },
 ];
 
-export const desktopApps = z.array(desktopAppSchema).parse(_desktopApps);
+export const desktopApps = z.array(desktopAppSchema).parse(rawDesktopApps);

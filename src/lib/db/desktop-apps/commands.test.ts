@@ -12,19 +12,19 @@ import {
 import { desktopApps } from "./data";
 import type { DesktopApp, SourceListing } from "./schema";
 
-function app(name: string, stores: SourceListing[]): DesktopApp {
+function createApp(name: string, stores: SourceListing[]): DesktopApp {
   return { name, description: "", monetization: "free", tags: [], stores };
 }
 
-const bun = app("Bun", [
+const bun = createApp("Bun", [
   { source: "winget", id: "Oven-sh.Bun" },
   { source: "mise", id: "bun" },
 ]);
 
-const brewFormula = app("Formula", [{ source: "brew", id: "bun" }]);
-const brewCask = app("Cask", [{ source: "brew", id: "onlyoffice", cask: true }]);
+const brewFormula = createApp("Formula", [{ source: "brew", id: "bun" }]);
+const brewCask = createApp("Cask", [{ source: "brew", id: "onlyoffice", cask: true }]);
 
-const onlyWinget = app("Only Winget", [
+const onlyWinget = createApp("Only Winget", [
   { source: "winget", id: "Example.App" },
   { source: "brew", id: null },
   { source: "yay", id: null },
@@ -77,7 +77,7 @@ describe("hasMise", () => {
   });
 
   it("is false when there is no mise listing at all", () => {
-    expect(hasMise(app("Empty", []))).toBe(false);
+    expect(hasMise(createApp("Empty", []))).toBe(false);
   });
 });
 
@@ -164,7 +164,7 @@ describe("combinedInstallCommand", () => {
 
 describe("unavailableWarnings", () => {
   it("warns about an app missing on an OS when mise cannot cover it", () => {
-    const nanazip = desktopApps.find((app) => app.name === "NanaZip");
+    const nanazip = desktopApps.find((entry) => entry.name === "NanaZip");
     expect(nanazip).toBeDefined();
     expect(unavailableWarnings([nanazip as DesktopApp])).toEqual([
       "Not available on macOS: NanaZip",

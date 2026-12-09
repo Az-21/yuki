@@ -2,7 +2,7 @@ import { z } from "zod";
 
 import { phoneAppSchema } from "./schema";
 
-export const _phoneApps: z.input<typeof phoneAppSchema>[] = [
+const rawPhoneApps: z.input<typeof phoneAppSchema>[] = [
   {
     name: "Microsoft Edge",
     description: "Microsoft's Chromium browser with built-in tracking prevention and Copilot.",
@@ -313,4 +313,4 @@ export const _phoneApps: z.input<typeof phoneAppSchema>[] = [
   },
 ];
 
-export const phoneApps = z.array(phoneAppSchema).parse(_phoneApps);
+export const phoneApps = z.array(phoneAppSchema).parse(rawPhoneApps);

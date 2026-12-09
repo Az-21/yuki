@@ -11,7 +11,7 @@ describe("browserSchema", () => {
   });
 
   it("rejects an unknown browser", () => {
-    expect(() => browserSchema.parse("safari")).toThrow();
+    expect(() => browserSchema.parse("safari")).toThrow(/invalid_value/);
   });
 });
 
@@ -25,15 +25,17 @@ describe("browserStoreSchema", () => {
   });
 
   it("rejects a missing browser", () => {
-    expect(() => browserStoreSchema.parse({ id: null, mobile: null })).toThrow();
+    expect(() => browserStoreSchema.parse({ id: null, mobile: null })).toThrow(/invalid_value/);
   });
 
   it("rejects an unknown browser", () => {
-    expect(() => browserStoreSchema.parse({ browser: "safari", id: null, mobile: null })).toThrow();
+    expect(() => browserStoreSchema.parse({ browser: "safari", id: null, mobile: null })).toThrow(/invalid_value/);
   });
 
   it("rejects a non-boolean mobile", () => {
-    expect(() => browserStoreSchema.parse({ browser: "firefox", id: "extension-id", mobile: "yes" })).toThrow();
+    expect(() => browserStoreSchema.parse({ browser: "firefox", id: "extension-id", mobile: "yes" })).toThrow(
+      /invalid_type/,
+    );
   });
 });
 
@@ -45,13 +47,13 @@ describe("browserExtensionSchema", () => {
   });
 
   it("rejects entries with missing required fields", () => {
-    expect(() => browserExtensionSchema.parse({ name: "Incomplete" })).toThrow();
+    expect(() => browserExtensionSchema.parse({ name: "Incomplete" })).toThrow(/invalid_type/);
   });
 
   it("rejects entries with a missing monetization model", () => {
     expect(() =>
       browserExtensionSchema.parse({ name: "Incomplete", description: "", website: "", stores: [] }),
-    ).toThrow();
+    ).toThrow(/invalid_value/);
   });
 
   it("accepts empty strings and null store values", () => {
@@ -92,7 +94,7 @@ describe("browserExtensionSchema", () => {
         monetization: "free",
         stores: [],
       }),
-    ).toThrow();
+    ).toThrow(/invalid_type/);
   });
 
   it("rejects tags that are not an array of strings", () => {
@@ -105,7 +107,7 @@ describe("browserExtensionSchema", () => {
         tags: "passwords",
         stores: [],
       }),
-    ).toThrow();
+    ).toThrow(/invalid_type/);
     expect(() =>
       browserExtensionSchema.parse({
         name: "Bitwarden",
@@ -115,6 +117,6 @@ describe("browserExtensionSchema", () => {
         tags: ["passwords", 42],
         stores: [],
       }),
-    ).toThrow();
+    ).toThrow(/invalid_type/);
   });
 });

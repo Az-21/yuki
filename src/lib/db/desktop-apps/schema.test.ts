@@ -11,7 +11,7 @@ describe("sourceSchema", () => {
   });
 
   it("rejects an unknown source", () => {
-    expect(() => sourceSchema.parse("snap")).toThrow();
+    expect(() => sourceSchema.parse("snap")).toThrow(/invalid_value/);
   });
 });
 
@@ -25,11 +25,11 @@ describe("sourceListingSchema", () => {
   });
 
   it("rejects a missing source", () => {
-    expect(() => sourceListingSchema.parse({ id: "app" })).toThrow();
+    expect(() => sourceListingSchema.parse({ id: "app" })).toThrow(/invalid_value/);
   });
 
   it("rejects an unknown source", () => {
-    expect(() => sourceListingSchema.parse({ source: "snap", id: null })).toThrow();
+    expect(() => sourceListingSchema.parse({ source: "snap", id: null })).toThrow(/invalid_value/);
   });
 });
 
@@ -41,14 +41,18 @@ describe("desktopAppSchema", () => {
   });
 
   it("rejects an entry missing required fields", () => {
-    expect(() => desktopAppSchema.parse({ name: "Incomplete" })).toThrow();
+    expect(() => desktopAppSchema.parse({ name: "Incomplete" })).toThrow(/invalid_type/);
   });
 
   it("rejects an entry missing a monetization model", () => {
-    expect(() => desktopAppSchema.parse({ name: "Incomplete", description: "", tags: [], stores: [] })).toThrow();
+    expect(() => desktopAppSchema.parse({ name: "Incomplete", description: "", tags: [], stores: [] })).toThrow(
+      /invalid_value/,
+    );
   });
 
   it("rejects tags that are not an array of strings", () => {
-    expect(() => desktopAppSchema.parse({ name: "App", description: "", tags: "office", stores: [] })).toThrow();
+    expect(() => desktopAppSchema.parse({ name: "App", description: "", tags: "office", stores: [] })).toThrow(
+      /invalid_type/,
+    );
   });
 });

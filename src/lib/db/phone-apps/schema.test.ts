@@ -12,7 +12,7 @@ describe("storeSchema", () => {
   });
 
   it("rejects an unknown store", () => {
-    expect(() => storeSchema.parse("aptoide")).toThrow();
+    expect(() => storeSchema.parse("aptoide")).toThrow(/invalid_value/);
   });
 });
 
@@ -24,7 +24,7 @@ describe("monetizationSchema", () => {
   });
 
   it("rejects an unknown monetization model", () => {
-    expect(() => monetizationSchema.parse("donationware")).toThrow();
+    expect(() => monetizationSchema.parse("donationware")).toThrow(/invalid_value/);
   });
 });
 
@@ -38,15 +38,15 @@ describe("storeListingSchema", () => {
   });
 
   it("rejects a missing store", () => {
-    expect(() => storeListingSchema.parse({ id: null })).toThrow();
+    expect(() => storeListingSchema.parse({ id: null })).toThrow(/invalid_value/);
   });
 
   it("rejects an unknown store", () => {
-    expect(() => storeListingSchema.parse({ store: "aptoide", id: null })).toThrow();
+    expect(() => storeListingSchema.parse({ store: "aptoide", id: null })).toThrow(/invalid_value/);
   });
 
   it("rejects a non-string id", () => {
-    expect(() => storeListingSchema.parse({ store: "sideload", id: 42 })).toThrow();
+    expect(() => storeListingSchema.parse({ store: "sideload", id: 42 })).toThrow(/invalid_type/);
   });
 });
 
@@ -58,11 +58,11 @@ describe("phoneAppSchema", () => {
   });
 
   it("rejects entries with missing required fields", () => {
-    expect(() => phoneAppSchema.parse({ name: "Incomplete" })).toThrow();
+    expect(() => phoneAppSchema.parse({ name: "Incomplete" })).toThrow(/invalid_type/);
   });
 
   it("rejects entries with a missing monetization model", () => {
-    expect(() => phoneAppSchema.parse({ name: "Incomplete", description: "", stores: [] })).toThrow();
+    expect(() => phoneAppSchema.parse({ name: "Incomplete", description: "", stores: [] })).toThrow(/invalid_value/);
   });
 
   it("accepts empty strings and null store values", () => {
@@ -100,7 +100,7 @@ describe("phoneAppSchema", () => {
         monetization: "free",
         stores: [],
       }),
-    ).toThrow();
+    ).toThrow(/invalid_type/);
   });
 
   it("rejects tags that are not an array of strings", () => {
@@ -112,7 +112,7 @@ describe("phoneAppSchema", () => {
         tags: "manga",
         stores: [],
       }),
-    ).toThrow();
+    ).toThrow(/invalid_type/);
     expect(() =>
       phoneAppSchema.parse({
         name: "Mihon",
@@ -121,6 +121,6 @@ describe("phoneAppSchema", () => {
         tags: ["manga", 42],
         stores: [],
       }),
-    ).toThrow();
+    ).toThrow(/invalid_type/);
   });
 });
