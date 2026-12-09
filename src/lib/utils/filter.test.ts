@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { filterByText } from "./filter";
+import { filterByText } from "#lib/utils/index.ts";
 
 type Item = { name: string; description: string; hidden: string; tags: string[] };
 

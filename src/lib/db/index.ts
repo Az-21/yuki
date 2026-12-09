@@ -16,6 +16,7 @@ export {
   hasMise,
   installableStores,
   installCommand,
+  sourceCommandSlots,
   sourceListingSchema,
   sourceListings,
   sourceOrder,
@@ -26,6 +27,7 @@ export {
   type InstallableListing,
   type Source,
   type SourceCommand,
+  type SourceCommandSlot,
   type SourceListing,
 } from "./desktop-apps";
 export { monetizationSchema, type Monetization } from "./monetization";

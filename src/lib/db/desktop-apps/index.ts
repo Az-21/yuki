@@ -13,10 +13,12 @@ export {
   hasMise,
   installableStores,
   installCommand,
+  sourceCommandSlots,
   sourceListings,
   sourcePackageIds,
   unavailableWarnings,
   type InstallableListing,
   type SourceCommand,
+  type SourceCommandSlot,
 } from "./commands";
 export { desktopApps } from "./data";

@@ -2,7 +2,7 @@ import type { DesktopApp, Source, SourceListing } from "./schema";
 import { sourceOrder } from "./schema";
 
 /** Command that installs one or more packages from a source. */
-const commandPrefix: Record<Source, string> = {
+const COMMAND_PREFIX: Record<Source, string> = {
   winget: "winget install",
   brew: "brew install",
   yay: "yay -S",
@@ -10,9 +10,9 @@ const commandPrefix: Record<Source, string> = {
 };
 
 /** Operating systems reached through a source, used to phrase availability warnings. mise is omitted because it installs on every OS. */
-const operatingSystemSources = ["winget", "brew", "yay"] as const;
+const OPERATING_SYSTEM_SOURCES = ["winget", "brew", "yay"] as const;
 
-const operatingSystemName: Record<(typeof operatingSystemSources)[number], string> = {
+const OPERATING_SYSTEM_NAME: Record<(typeof OPERATING_SYSTEM_SOURCES)[number], string> = {
   winget: "Windows",
   brew: "macOS",
   yay: "Arch Linux",
@@ -32,7 +32,7 @@ export function installableStores(app: DesktopApp): InstallableListing[] {
  * Prefix that installs packages from a source. A Homebrew cask needs its own flag, which is also why casks and formulae cannot be merged into one `brew install` command.
  */
 function installPrefix(source: Source, cask = false): string {
-  return source === "brew" && cask ? "brew install --cask" : commandPrefix[source];
+  return source === "brew" && cask ? "brew install --cask" : COMMAND_PREFIX[source];
 }
 
 /** The install command for a single package, for example `winget install ONLYOFFICE.DesktopEditors` or `brew install --cask onlyoffice`. */
@@ -91,6 +91,23 @@ export function combinedSourceCommands(apps: readonly DesktopApp[]): SourceComma
   });
 }
 
+/** A command slot for one source in {@link sourceOrder}, with `undefined` when no selected app uses that source. */
+export type SourceCommandSlot = {
+  source: Source;
+  command: string | undefined;
+};
+
+/**
+ * One command slot per source in {@link sourceOrder}, keeping the combined install block a fixed height as apps are toggled.
+ */
+export function sourceCommandSlots(apps: readonly DesktopApp[]): SourceCommandSlot[] {
+  const bySource = new Map(combinedSourceCommands(apps).map((entry) => [entry.source, entry.command]));
+  return sourceOrder.map((source) => ({
+    source,
+    command: bySource.get(source),
+  }));
+}
+
 /**
  * A ready to paste install script that combines the apps into one command per source, or an empty string when none of the apps have a usable package id. Useful when a single string is needed, such as copying.
  */
@@ -104,7 +121,7 @@ export function combinedInstallCommand(apps: readonly DesktopApp[]): string {
  * Warnings for apps that cannot be installed on an operating system and that mise cannot cover. Apps installed through mise never warn, since mise reaches every OS, and apps that only miss sources outside an OS mapping are ignored.
  */
 export function unavailableWarnings(apps: readonly DesktopApp[]): string[] {
-  return operatingSystemSources.flatMap((source) => {
+  return OPERATING_SYSTEM_SOURCES.flatMap((source) => {
     const missing = apps
       .filter((app) => {
         if (hasMise(app)) {
@@ -114,6 +131,6 @@ export function unavailableWarnings(apps: readonly DesktopApp[]): string[] {
         return listing === undefined || listing.id === null;
       })
       .map((app) => app.name);
-    return missing.length > 0 ? [`Not available on ${operatingSystemName[source]}: ${missing.join(", ")}`] : [];
+    return missing.length > 0 ? [`Not available on ${OPERATING_SYSTEM_NAME[source]}: ${missing.join(", ")}`] : [];
   });
 }

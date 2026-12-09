@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { browserExtensions } from "./data";
-import { browserExtensionSchema, browserSchema, browserStoreSchema } from "./schema";
+import { browserExtensionSchema, browserExtensions, browserSchema, browserStoreSchema } from "#lib/db/index.ts";
 
 describe("browserSchema", () => {
   it("accepts every known browser", () => {

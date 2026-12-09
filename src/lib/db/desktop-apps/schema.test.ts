@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { desktopApps } from "./data";
-import { desktopAppSchema, sourceListingSchema, sourceSchema } from "./schema";
+import { desktopAppSchema, desktopApps, sourceListingSchema, sourceSchema } from "#lib/db/index.ts";
 
 describe("sourceSchema", () => {
   it("accepts every known source", () => {

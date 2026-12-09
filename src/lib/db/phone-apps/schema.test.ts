@@ -1,8 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { monetizationSchema } from "../monetization";
-import { phoneApps } from "./data";
-import { phoneAppSchema, storeListingSchema, storeSchema } from "./schema";
+import { monetizationSchema, phoneAppSchema, phoneApps, storeListingSchema, storeSchema } from "#lib/db/index.ts";
 
 describe("storeSchema", () => {
   it("accepts every known store", () => {

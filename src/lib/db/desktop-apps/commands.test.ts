@@ -3,14 +3,17 @@ import { describe, expect, it } from "vitest";
 import {
   combinedInstallCommand,
   combinedSourceCommands,
+  desktopApps,
   hasMise,
   installableStores,
   installCommand,
+  sourceCommandSlots,
   sourcePackageIds,
   unavailableWarnings,
-} from "./commands";
-import { desktopApps } from "./data";
-import type { DesktopApp, SourceListing } from "./schema";
+  type DesktopApp,
+  type Source,
+  type SourceListing,
+} from "#lib/db/index.ts";
 
 function createApp(name: string, stores: SourceListing[]): DesktopApp {
   return { name, description: "", monetization: "free", tags: [], stores };
@@ -32,19 +35,27 @@ const onlyWinget = createApp("Only Winget", [
 ]);
 
 describe("installCommand", () => {
-  it("uses the install prefix for each source", () => {
-    expect(installCommand("winget", "App.Id")).toBe("winget install App.Id");
-    expect(installCommand("brew", "app")).toBe("brew install app");
-    expect(installCommand("yay", "app")).toBe("yay -S app");
-    expect(installCommand("mise", "app")).toBe("mise use -g app");
-  });
-
-  it("adds the cask flag for a Homebrew cask", () => {
-    expect(installCommand("brew", "onlyoffice", true)).toBe("brew install --cask onlyoffice");
-  });
-
-  it("ignores the cask flag for a source other than Homebrew", () => {
-    expect(installCommand("mise", "bun", true)).toBe("mise use -g bun");
+  it.each<{ label: string; source: Source; id: string; cask?: boolean; expected: string }>([
+    { label: "uses the winget install prefix", source: "winget", id: "App.Id", expected: "winget install App.Id" },
+    { label: "uses the brew install prefix", source: "brew", id: "app", expected: "brew install app" },
+    { label: "uses the yay install prefix", source: "yay", id: "app", expected: "yay -S app" },
+    { label: "uses the mise install prefix", source: "mise", id: "app", expected: "mise use -g app" },
+    {
+      label: "adds the cask flag for a Homebrew cask",
+      source: "brew",
+      id: "onlyoffice",
+      cask: true,
+      expected: "brew install --cask onlyoffice",
+    },
+    {
+      label: "ignores the cask flag for a source other than Homebrew",
+      source: "mise",
+      id: "bun",
+      cask: true,
+      expected: "mise use -g bun",
+    },
+  ])("$label", ({ source, id, cask, expected }) => {
+    expect(installCommand(source, id, cask)).toBe(expected);
   });
 });
 
@@ -138,6 +149,26 @@ describe("combinedSourceCommands", () => {
 
   it("returns nothing when no app has a usable id", () => {
     expect(combinedSourceCommands([])).toEqual([]);
+  });
+});
+
+describe("sourceCommandSlots", () => {
+  it("returns every source in stable order with undefined when empty", () => {
+    expect(sourceCommandSlots([])).toEqual([
+      { source: "mise", command: undefined },
+      { source: "winget", command: undefined },
+      { source: "brew", command: undefined },
+      { source: "yay", command: undefined },
+    ]);
+  });
+
+  it("fills only the matching source slots", () => {
+    expect(sourceCommandSlots([onlyWinget, bun])).toEqual([
+      { source: "mise", command: "mise use -g bun" },
+      { source: "winget", command: "winget install Example.App" },
+      { source: "brew", command: undefined },
+      { source: "yay", command: undefined },
+    ]);
   });
 });
 

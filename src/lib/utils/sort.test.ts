@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { sortByName } from "./sort";
+import { sortByName } from "#lib/utils/index.ts";
 
 const names = (items: readonly { name: string }[]) => items.map((item) => item.name);
 
