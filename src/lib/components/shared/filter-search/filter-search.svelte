@@ -9,11 +9,7 @@
 </script>
 
 <script lang="ts">
-  import Search from "@lucide/svelte/icons/search";
-
-  import { Icon } from "#lib/components/shared/icon/index.ts";
-  import { InputGroup, InputGroupAddon, InputGroupInput } from "#lib/components/ui/input-group/index.ts";
-  import { cn } from "#lib/utils.js";
+  import { QIcon, QIconBtn, QInput } from "@quaffui/quaff";
 
   let {
     value = $bindable(""),
@@ -23,9 +19,22 @@
   }: FilterSearchProps = $props();
 </script>
 
-<InputGroup class={cn("ring-foreground/5 dark:ring-foreground/10 w-full ring-1", className)}>
-  <InputGroupAddon>
-    <Icon icon={Search} size="sm" />
-  </InputGroupAddon>
-  <InputGroupInput type="search" bind:value {placeholder} aria-label={label} />
-</InputGroup>
+<QInput
+  outlined
+  rounded
+  dense
+  type="search"
+  bind:value={() => value, (next) => (value = next === null || next === undefined ? "" : String(next))}
+  {placeholder}
+  aria-label={label}
+  class={className}
+>
+  {#snippet prepend()}
+    <QIcon name="search" size="sm" aria-hidden="true" />
+  {/snippet}
+  {#snippet append()}
+    {#if value.length > 0}
+      <QIconBtn flat size="xs" icon="close" aria-label="Clear search" onclick={() => (value = "")} />
+    {/if}
+  {/snippet}
+</QInput>

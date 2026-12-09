@@ -6,17 +6,17 @@
   import { browserExtensions, desktopApps, phoneApps } from "#lib/db/index.ts";
 </script>
 
-<main class="flex flex-col gap-16 py-10">
-  <div class="flex flex-col gap-4">
+<main class="page-main">
+  <section class="section-block">
     <Section title="Desktop Apps" level={2} />
     <DesktopAppList apps={desktopApps} />
-  </div>
-  <div class="flex flex-col gap-4">
+  </section>
+  <section class="section-block">
     <Section title="Browser Extensions" level={2} />
     <BrowserExtensionList extensions={browserExtensions} />
-  </div>
-  <div class="flex flex-col gap-4">
+  </section>
+  <section class="section-block">
     <Section title="Phone Apps" level={2} />
     <PhoneAppList apps={phoneApps} />
-  </div>
+  </section>
 </main>

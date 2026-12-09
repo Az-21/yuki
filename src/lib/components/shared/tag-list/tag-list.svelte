@@ -8,17 +8,16 @@
 </script>
 
 <script lang="ts">
-  import { Badge } from "#lib/components/ui/badge/index.ts";
-  import { cn } from "#lib/utils.js";
+  import { QChip } from "@quaffui/quaff";
 
   let { tags, class: className }: TagListProps = $props();
 </script>
 
 {#if tags.length > 0}
-  <ul class={cn("flex flex-wrap gap-x-3 gap-y-1", className)}>
+  <ul class={["tag-list", className]}>
     {#each tags as tag (tag)}
       <li>
-        <Badge variant="outline" class="rounded-full">{tag}</Badge>
+        <QChip kind="suggestion" noRipple tabindex={-1} class="tag-chip" label={tag} />
       </li>
     {/each}
   </ul>

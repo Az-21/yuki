@@ -4,6 +4,17 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="text-scale" content="scale" />
+    <script>
+      (() => {
+        try {
+          const saved = localStorage.getItem("displayMode");
+          const mode = saved === "light" || saved === "dark" ? saved : "dark";
+          document.documentElement.style.colorScheme = mode;
+        } catch {
+          document.documentElement.style.colorScheme = "dark";
+        }
+      })();
+    </script>
     %sveltekit.head%
   </head>
   <body data-sveltekit-preload-data="hover">

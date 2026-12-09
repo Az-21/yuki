@@ -1,6 +1,4 @@
 <script lang="ts">
-  import { cn } from "#lib/utils.js";
-
   let {
     title,
     subtitle,
@@ -16,11 +14,11 @@
   } = $props();
 </script>
 
-<div data-slot="section" class={cn("flex flex-col gap-1", className)}>
-  <svelte:element this={`h${level}`} class="font-heading text-2xl font-semibold">
+<div data-slot="section" class={["stack-xs", className]}>
+  <svelte:element this={`h${level}`} class="section-heading">
     {title}
   </svelte:element>
   {#if subtitle}
-    <p class="text-muted-foreground text-sm">{subtitle}</p>
+    <p class="muted-text">{subtitle}</p>
   {/if}
 </div>
